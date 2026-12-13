@@ -1,0 +1,8 @@
+.menu { max-width: 640px; margin: 0 auto; padding: 1rem 1rem 9rem; }
+.menu__header { text-align: center; }
+.menu ul { list-style: none; padding: 0; }
+.platillo { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid #ddd; }
+.platillo h3, .platillo p { margin: 0; }
+.cantidad { display: flex; align-items: center; gap: .5rem; }
+.cantidad button { width: 2.75rem; height: 2.75rem; font-size: 1.25rem; cursor: pointer; }
+.pedido { position: fixed; inset: auto 0 0; display: grid; gap: .5rem; padding: .75rem 1rem; background: Canvas; box-shadow: 0 -2px 8px #0002; text-align: center; }

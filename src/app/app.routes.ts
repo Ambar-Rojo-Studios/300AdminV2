@@ -62,6 +62,16 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'menu/:id',
+        title: 'Menú — 300 Lugares',
+        loadComponent: () => import('./cliente/pages/menu/menu.component').then((m) => m.MenuComponent),
+      },
+      {
+        path: 'lista',
+        title: 'Lista compartida — 300 Lugares',
+        loadComponent: () => import('./cliente/pages/lista/lista.component').then((m) => m.ListaComponent),
+      },
+      {
         path: 'detalleEstablecimiento/:id',
         title: 'Detalle — 300 Lugares',
         loadComponent: () =>
@@ -278,6 +288,11 @@ export const routes: Routes = [
           import(
             './botanero/pages/mis-establecimientos/mis-establecimientos.component'
           ).then((m) => m.MisEstablecimientosComponent),
+      },
+      {
+        path: 'establecimiento/:id/menu',
+        loadComponent: () =>
+          import('./botanero/pages/menu-editor/menu-editor.component').then((m) => m.MenuEditorComponent),
       },
       {
         path: 'establecimiento/:id',

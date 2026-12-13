@@ -10,6 +10,8 @@ import { ComentariosClienteComponent } from '../../components/comentarios-client
 import { EstablecimientosPublicService } from '../../../services/establecimientos-public.service';
 import { idEstablecimiento } from '../../../models/establecimiento.model';
 
+import { datosEstructurados } from '../../../utils/datos-estructurados';
+
 @Component({
   selector: 'app-detalle-establecimiento', standalone: true,
   imports: [CommonModule, RouterLink, MapaEstablecimientoComponent, EtiquetasListadoPublicComponent, ComentariosClienteComponent],
@@ -67,6 +69,7 @@ export class DetalleEstablecimientoComponent implements OnInit {
   ];
 
   ngOnInit() {
+    this.destroyRef.onDestroy(() => this.publicarDatosEstructurados(null));
     combineLatest([
       this.route.paramMap.pipe(map(params => Number(params.get('id'))), distinctUntilChanged()),
       this.retry$.pipe(startWith(undefined))
@@ -94,8 +97,20 @@ export class DetalleEstablecimientoComponent implements OnInit {
     ).subscribe(({ est, error }) => {
       this.establecimiento.set(est); this.error.set(error); this.cargando.set(false);
       this.titleService.setTitle(est ? `${est.fldNombre} — 300 Lugares` : 'Establecimiento no disponible — 300 Lugares');
+      this.publicarDatosEstructurados(est);
       this.metaService.updateTag({ name: 'description', content: est?.fldDescripcion?.slice(0, 160) || 'Descubre lugares en 300 Lugares.' });
     });
+  }
+
+  /** schema.org para que buscadores y asistentes de IA lean la ficha. */
+  private publicarDatosEstructurados(est: idEstablecimiento | null): void {
+    this.document.getElementById('ld-lugar')?.remove();
+    if (!est) return;
+    const script = this.document.createElement('script');
+    script.id = 'ld-lugar';
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify(datosEstructurados(est, this.imagenes())).replace(/</g, '\\u003c');
+    this.document.head.appendChild(script);
   }
 
   reintentar() { this.retry$.next(); }

@@ -1,0 +1,50 @@
+<main class="menu">
+  @if (cargando()) {
+    <p role="status">Cargando menú…</p>
+  } @else if (menu(); as m) {
+    <header class="menu__header">
+      <h1>{{ m.nombre }}</h1>
+      <a [routerLink]="['/detalleEstablecimiento', m.idEstablecimiento]">Ver el lugar</a>
+      <button type="button" class="btn-secondary" (click)="compartir()">Compartir menú</button>
+      <p role="status">{{ aviso() }}</p>
+    </header>
+
+    @for (categoria of categorias(); track categoria.nombre) {
+      <section>
+        <h2>{{ categoria.nombre }}</h2>
+        <ul>
+          @for (item of categoria.items; track $index) {
+            <li class="platillo">
+              <div>
+                <h3>{{ item.nombre }}</h3>
+                @if (item.descripcion) { <p>{{ item.descripcion }}</p> }
+                <strong>{{ item.precio | currency }}</strong>
+              </div>
+              <div class="cantidad">
+                <button type="button" (click)="cambiar(item, -1)" [disabled]="!cantidad(item)" [attr.aria-label]="'Quitar ' + item.nombre">−</button>
+                <span aria-live="polite">{{ cantidad(item) }}</span>
+                <button type="button" (click)="cambiar(item, 1)" [attr.aria-label]="'Agregar ' + item.nombre">+</button>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <p>Este lugar todavía no publica su menú.</p>
+    }
+
+    @if (lineas().length) {
+      <footer class="pedido">
+        <label for="nota">Nota para tu pedido</label>
+        <input id="nota" maxlength="200" [value]="nota()" (input)="nota.set($any($event.target).value)" />
+        @if (enlacePedido(); as enlace) {
+          <a class="btn-primary" [href]="enlace" target="_blank" rel="noopener" (click)="contarPedido()">Pedir por WhatsApp · {{ total() | currency }}</a>
+        } @else {
+          <p>Este lugar no tiene WhatsApp registrado.</p>
+        }
+      </footer>
+    }
+  } @else {
+    <p role="alert">No pudimos cargar este menú.</p>
+  }
+</main>

@@ -16,7 +16,7 @@
         @if (ficha.lugar.imagenesPerfil?.length) { <img [src]="ficha.lugar.imagenesPerfil[0]" [alt]="ficha.lugar.fldNombre" loading="lazy" /> }
         @else { <div class="lugar-placeholder"><i class="fas fa-store" aria-hidden="true"></i><span>Tu lugar, pronto con foto</span></div> }
         <div class="lugar-body"><h3>{{ ficha.lugar.fldNombre }}</h3><p><i class="fas fa-location-dot" aria-hidden="true"></i> {{ ficha.lugar.fldDireccion }}, {{ ficha.lugar.fldCiudad }}</p>
-          @if (ficha.pendientes.length) { <p class="pendientes"><span class="badge badge-warning">Ficha por completar</span><span>{{ ficha.pendientes.join(', ') }}</span></p> } @else { <p><span class="badge badge-success"><i class="fas fa-check" aria-hidden="true"></i> Información principal completa</span></p> }
+          @if (ficha.pendientes.length) { <p class="pendientes"><span class="badge badge-warning">Ficha por completar</span><span>{{ ficha.pendientes.join(', ') }}</span></p> } @else { <p><span class="badge badge-success"><i class="fas fa-check" aria-hidden="true"></i> Ficha completa</span></p> }
           <div class="lugar-acciones"><a class="btn-primary" [routerLink]="['/mi-lugar/establecimiento', ficha.lugar.idEstablecimiento]">Administrar lugar <i class="fas fa-arrow-right" aria-hidden="true"></i></a><a [routerLink]="['/detalleEstablecimiento', ficha.lugar.idEstablecimiento]" target="_blank" rel="noopener">Ver ficha pública <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
         </div>
       </article>

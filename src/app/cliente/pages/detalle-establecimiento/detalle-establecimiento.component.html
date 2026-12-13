@@ -25,6 +25,7 @@
       @if (enlaceMaps(); as url) { <a class="btn-primary" [href]="url" target="_blank" rel="noopener noreferrer">Cómo llegar <span class="sr-only">(abre otra pestaña)</span></a> }
       @if (menus().length) { <button type="button" class="btn-secondary" (click)="verMenu()">Ver menú</button> }
       <button type="button" class="btn-secondary" (click)="compartir()">Compartir</button>
+      <a class="btn-primary" [routerLink]="['/menu', est.idEstablecimiento]">Menú y pedidos</a>
     </nav>
     @if (mensajeCompartir()) { <p role="status">{{ mensajeCompartir() }}</p> }
     @if (enlaceCompartir()) {

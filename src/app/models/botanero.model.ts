@@ -17,6 +17,9 @@ export interface BotaneroStatsDTO {
   calificacionPromedio: number;
   totalComentarios: number;
   totalCanjes: number;
+  visitas30Dias: number;
+  vistasMenu30Dias: number;
+  clicsWhatsapp30Dias: number;
 }
 
 export interface CanjesResumenBotaneroDTO {

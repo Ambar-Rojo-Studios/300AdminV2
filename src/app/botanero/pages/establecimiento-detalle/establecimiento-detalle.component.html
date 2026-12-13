@@ -14,6 +14,7 @@
   <div class="acciones">
     <button type="button" class="btn-primary" (click)="abrirModalEditar()">Editar información</button>
     <button type="button" class="btn-secondary" (click)="abrirModalPromos()">Editar promociones</button>
+    <a class="btn-secondary" [routerLink]="['/mi-lugar/establecimiento', l.idEstablecimiento, 'menu']">Editar menú</a>
     <a class="btn-secondary" [routerLink]="['/detalleEstablecimiento', l.idEstablecimiento]" target="_blank" rel="noopener">Ver ficha pública</a>
   </div>
 
@@ -30,7 +31,7 @@
         }
       </ul>
     } @else {
-      <p class="ficha-lista">Tu ficha ya tiene fotos, horarios, promociones y menú.</p>
+      <p class="ficha-lista">Tu ficha ya tiene fotos, menú, ubicación, descripción, horario y promociones.</p>
     }
   </section>
 
@@ -51,6 +52,9 @@
         <div><dt>Calificación</dt><dd>{{ s.calificacionPromedio > 0 ? (s.calificacionPromedio | number:'1.1-1') + ' / 5' : 'Sin calificaciones' }}</dd></div>
         <div><dt>Comentarios</dt><dd>{{ s.totalComentarios }}</dd></div>
         <div><dt>Canjes</dt><dd>{{ s.totalCanjes }}</dd></div>
+        <div><dt>Visitas en la app (30 días)</dt><dd>{{ s.visitas30Dias }}</dd></div>
+        <div><dt>Vistas del menú (30 días)</dt><dd>{{ s.vistasMenu30Dias }}</dd></div>
+        <div><dt>Pedidos a WhatsApp (30 días)</dt><dd>{{ s.clicsWhatsapp30Dias }}</dd></div>
       </dl>
     } @else {
       <p class="pendiente">Sin datos de estadísticas.</p>

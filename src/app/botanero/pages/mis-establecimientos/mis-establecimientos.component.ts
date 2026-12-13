@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BotaneroService } from '../../../services/botanero.service';
 import { BotaneroEstablecimientoDTO } from '../../../models/botanero.model';
-import { pendientesFicha } from '../../../utils/estado-ficha';
+import { pendientesFichaBotanero } from '../../../utils/estado-ficha';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 
 @Component({
@@ -16,7 +16,7 @@ export class MisEstablecimientosComponent implements OnInit {
   readonly establecimientos = signal<BotaneroEstablecimientoDTO[]>([]);
   readonly cargando = signal(false);
   readonly error = signal('');
-  readonly fichas = computed(() => this.establecimientos().map(lugar => ({ lugar, pendientes: pendientesFicha(lugar) })));
+  readonly fichas = computed(() => this.establecimientos().map(lugar => ({ lugar, pendientes: pendientesFichaBotanero(lugar) })));
   readonly conMenu = computed(() => this.establecimientos().filter(lugar => lugar.imagenesMenu?.length).length);
   readonly conPromociones = computed(() => this.establecimientos().filter(lugar => [lugar.fldPromoLunes, lugar.fldPromoMartes, lugar.fldPromoMiercoles, lugar.fldPromoJueves, lugar.fldPromoViernes, lugar.fldPromoSabado, lugar.fldPromoDomingo, lugar.fldPromo300Lugares].some(promo => promo?.trim())).length);
   readonly incompletas = computed(() => this.fichas().filter(ficha => ficha.pendientes.length).length);

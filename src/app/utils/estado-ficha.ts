@@ -20,3 +20,16 @@ export function pendientesFicha(ficha: DatosFicha): string[] {
   if (!ficha.fldHorarioApertura || !ficha.fldHorarioCierre) pendientes.push('Horario');
   return pendientes;
 }
+
+const CAMPOS_PROMO_DIA = [
+  'fldPromoLunes', 'fldPromoMartes', 'fldPromoMiercoles', 'fldPromoJueves',
+  'fldPromoViernes', 'fldPromoSabado', 'fldPromoDomingo',
+] as const;
+
+type DatosFichaBotanero = DatosFicha & Partial<Record<(typeof CAMPOS_PROMO_DIA)[number], string | null>>;
+
+/** Criterio único del portal botanero: el panel y el detalle deben decir lo mismo. */
+export function pendientesFichaBotanero(ficha: DatosFichaBotanero): string[] {
+  const sinPromos = CAMPOS_PROMO_DIA.every(campo => !ficha[campo]?.trim());
+  return [...pendientesFicha(ficha), ...(sinPromos ? ['Promociones'] : [])];
+}

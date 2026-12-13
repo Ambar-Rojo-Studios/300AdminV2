@@ -17,7 +17,7 @@ import { ToastService } from '../../../shared/services/toast.service';
 import { TextareaFieldComponent } from '../../../shared/components/form-fields/textarea-field.component';
 import { EstablecimientoFormSubmitEvent, EstablecimientoFormValue } from '../../../shared/models/establecimiento-form.model';
 import { imagenesAConservar } from '../../../utils/imagenes-conservadas';
-import { pendientesFicha } from '../../../utils/estado-ficha';
+import { pendientesFichaBotanero } from '../../../utils/estado-ficha';
 import { EstablecimientoListDTO } from '../../../models/establecimiento.model';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { TableColumn } from '../../../shared/models/table.model';
@@ -163,14 +163,10 @@ export class EstablecimientoDetalleComponent implements OnInit {
   readonly fichaCompletitud = computed(() => {
     const lugar = this.lugar();
     if (!lugar) return { porcentaje: 0, faltantes: [] as { key: string; nombre: string }[] };
-    const faltanFicha = pendientesFicha(lugar);
-    const diasSinPromo = DIAS_PROMO.every(dia => !lugar[dia.key]?.trim());
-    const secciones = [
-      { key: 'foto', nombre: 'Foto de perfil', falta: faltanFicha.includes('Fotos') },
-      { key: 'horarios', nombre: 'Horarios', falta: faltanFicha.includes('Horario') },
-      { key: 'promos', nombre: 'Promociones', falta: diasSinPromo },
-      { key: 'menu', nombre: 'Menú', falta: faltanFicha.includes('Menú') },
-    ];
+    const faltan = pendientesFichaBotanero(lugar);
+    const secciones = ['Fotos', 'Menú', 'Ubicación', 'Descripción', 'Horario', 'Promociones'].map(nombre => ({
+      key: nombre === 'Promociones' ? 'promos' : nombre, nombre, falta: faltan.includes(nombre),
+    }));
     const faltantes = secciones.filter(seccion => seccion.falta).map(({ key, nombre }) => ({ key, nombre }));
     return { porcentaje: Math.round(((secciones.length - faltantes.length) / secciones.length) * 100), faltantes };
   });
