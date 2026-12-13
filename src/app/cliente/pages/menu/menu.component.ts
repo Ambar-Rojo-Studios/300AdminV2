@@ -6,6 +6,8 @@ import { MenuService } from '../../../services/menu.service';
 import { MenuItemDTO, MenuPublicoDTO } from '../../../models/menu.model';
 import { LineaPedido, enlaceWhatsapp, totalPedido } from '../../../utils/pedido-whatsapp';
 import { compartirEnlace } from '../../../utils/compartir';
+import { agruparPorCategoria, sinAcentos } from '../../../utils/menu-grupos';
+import { textoSobre } from '../../../utils/color-contraste';
 
 @Component({
   selector: 'app-menu-publico',
@@ -25,13 +27,17 @@ export class MenuComponent implements OnInit {
   readonly nota = signal('');
   private readonly cantidades = signal(new Map<MenuItemDTO, number>());
 
+  readonly busqueda = signal('');
+
+  readonly color = computed(() => this.menu()?.diseno?.color ?? '#d92d20');
+  readonly colorTexto = computed(() => textoSobre(this.color()));
   readonly categorias = computed(() => {
-    const grupos = new Map<string, MenuItemDTO[]>();
-    for (const item of this.menu()?.items ?? []) {
-      grupos.set(item.categoria, [...(grupos.get(item.categoria) ?? []), item]);
-    }
-    return [...grupos].map(([nombre, items]) => ({ nombre, items }));
+    const buscado = sinAcentos(this.busqueda().trim());
+    const items = this.menu()?.items ?? [];
+    return agruparPorCategoria(
+      buscado ? items.filter(i => sinAcentos(`${i.nombre} ${i.categoria}`).includes(buscado)) : items);
   });
+  readonly piezas = computed(() => this.lineas().reduce((total, l) => total + l.cantidad, 0));
   readonly lineas = computed<LineaPedido[]>(() =>
     [...this.cantidades()].map(([item, cantidad]) => ({ nombre: item.nombre, precio: item.precio, cantidad })));
   readonly total = computed(() => totalPedido(this.lineas()));
@@ -51,7 +57,9 @@ export class MenuComponent implements OnInit {
         this.cargando.set(false);
         if (!menu) return;
         this.title.setTitle(`Menú de ${menu.nombre} — 300 Lugares`);
-        if (this.document.defaultView?.navigator) this.service.registrarEvento(id, 'MENU_VISTA');
+        // La vista previa del panel no cuenta como visita.
+        const esVistaPrevia = this.route.snapshot.queryParamMap.has('preview');
+        if (this.document.defaultView?.navigator && !esVistaPrevia) this.service.registrarEvento(id, 'MENU_VISTA');
       },
       error: () => this.cargando.set(false),
     });
@@ -67,6 +75,10 @@ export class MenuComponent implements OnInit {
     if (nueva > 0) cantidades.set(item, nueva);
     else cantidades.delete(item);
     this.cantidades.set(cantidades);
+  }
+
+  irA(indice: number): void {
+    this.document.getElementById(`categoria-${indice}`)?.scrollIntoView();
   }
 
   contarPedido(): void {

@@ -1,26 +1,55 @@
-<a [routerLink]="['/mi-lugar/establecimiento', id]" class="volver">← Volver al establecimiento</a>
-<h1>Tu menú</h1>
+<a [routerLink]="volver" class="volver">← Volver</a>
+<h1>Menú digital</h1>
+<div class="acciones-enlace">
+  <button type="button" class="btn-primary" (click)="compartir()">Compartir enlace</button>
+  <a class="btn-secondary" [routerLink]="['/menu', id]" target="_blank" rel="noopener">Abrir menú público</a>
+  <span role="status">{{ avisoEnlace() }}</span>
+</div>
 
+<div class="columnas">
+<div>
+<app-menu-diseno-form [id]="id" (guardado)="refrescarVista()" />
+
+<h2>Platillos y bebidas</h2>
 @if (error()) {
   <p role="alert">{{ error() }}</p>
 } @else if (cargando()) {
   <p role="status">Cargando menú…</p>
 } @else {
-  <p><a [routerLink]="['/menu', id]" target="_blank" rel="noopener">Ver menú público para compartir</a></p>
-  <form #form="ngForm" (ngSubmit)="guardar()">
-    @for (item of items(); track item; let i = $index) {
-      <fieldset class="card platillo">
-        <legend>Platillo {{ i + 1 }}</legend>
-        <label>Categoría <input [name]="'categoria' + i" [(ngModel)]="item.categoria" required maxlength="60" /></label>
-        <label>Nombre <input [name]="'nombre' + i" [(ngModel)]="item.nombre" required maxlength="80" /></label>
-        <label>Precio <input type="number" [name]="'precio' + i" [(ngModel)]="item.precio" required min="0" step="0.50" /></label>
-        <label>Descripción <input [name]="'descripcion' + i" [(ngModel)]="item.descripcion" maxlength="200" /></label>
-        <label><input type="checkbox" [name]="'disponible' + i" [(ngModel)]="item.disponible" /> Disponible</label>
-        <button type="button" class="btn-danger" (click)="quitar(i)">Quitar</button>
-      </fieldset>
-    }
-    <button type="button" class="btn-secondary" (click)="agregar()">Agregar platillo</button>
-    <button type="submit" class="btn-primary" [disabled]="form.invalid || guardando()">Guardar menú</button>
-    <p role="status">{{ aviso() }}</p>
-  </form>
+  @for (grupo of grupos(); track grupo; let c = $index) {
+    <details class="card categoria">
+      <summary>{{ grupo.nombre }} <span>({{ grupo.items.length }})</span></summary>
+      <div class="fila">
+        <label>Nombre de la categoría <input type="text" [(ngModel)]="grupo.nombre" maxlength="60" /></label>
+        <button type="button" class="btn-secondary" (click)="moverCategoria(c, -1)" [disabled]="!c">Subir categoría</button>
+        <button type="button" class="btn-secondary" (click)="moverCategoria(c, 1)" [disabled]="c === grupos().length - 1">Bajar categoría</button>
+      </div>
+      @for (item of grupo.items; track item; let i = $index) {
+        <div class="platillo">
+          <label>Nombre <input type="text" [(ngModel)]="item.nombre" maxlength="80" /></label>
+          <label>Precio <input type="number" [(ngModel)]="item.precio" min="0" step="0.50" /></label>
+          <label class="ancho">Descripción <input type="text" [(ngModel)]="item.descripcion" maxlength="200" /></label>
+          <label class="opcion"><input type="checkbox" [(ngModel)]="item.disponible" /> Disponible</label>
+          <div class="acciones">
+            <button type="button" class="btn-secondary" (click)="moverPlatillo(grupo, i, -1)" [disabled]="!i" [attr.aria-label]="'Subir ' + item.nombre">↑</button>
+            <button type="button" class="btn-secondary" (click)="moverPlatillo(grupo, i, 1)" [disabled]="i === grupo.items.length - 1" [attr.aria-label]="'Bajar ' + item.nombre">↓</button>
+            <button type="button" class="btn-danger" (click)="quitar(grupo, i)">Quitar</button>
+          </div>
+        </div>
+      }
+      <button type="button" class="btn-secondary" (click)="agregar(grupo)">Agregar a esta categoría</button>
+    </details>
+  }
+  <button type="button" class="btn-secondary" (click)="agregarCategoria()">Agregar categoría</button>
+
+  <div class="guardar">
+    <button type="button" class="btn-primary" [disabled]="!valido() || guardando()" (click)="guardar()">Guardar menú</button>
+    <p role="status">{{ valido() ? aviso() : 'Hay categorías o platillos sin nombre o precio.' }}</p>
+  </div>
 }
+</div>
+<aside class="vista">
+  <h2>Así lo ven tus clientes</h2>
+  <iframe [src]="vistaPrevia()" title="Vista previa del menú" loading="lazy"></iframe>
+</aside>
+</div>

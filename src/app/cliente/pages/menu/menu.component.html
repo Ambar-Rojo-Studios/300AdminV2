@@ -1,50 +1,76 @@
-<main class="menu">
+<div class="menu" [class.menu--oscuro]="menu()?.diseno?.oscuro" [style.--marca]="color()" [style.--sobre-marca]="colorTexto()">
   @if (cargando()) {
-    <p role="status">Cargando menú…</p>
+    <p class="estado" role="status">Cargando menú…</p>
   } @else if (menu(); as m) {
-    <header class="menu__header">
-      <h1>{{ m.nombre }}</h1>
-      <a [routerLink]="['/detalleEstablecimiento', m.idEstablecimiento]">Ver el lugar</a>
-      <button type="button" class="btn-secondary" (click)="compartir()">Compartir menú</button>
-      <p role="status">{{ aviso() }}</p>
+    <header class="hero" [class.hero--foto]="m.diseno?.portada">
+      @if (m.diseno?.portada; as portada) {
+        <img [src]="portada" alt="" fetchpriority="high" />
+      }
+      <div class="hero__texto">
+        <h1>{{ m.nombre }}</h1>
+        @if (m.diseno?.mensaje; as mensaje) { <p>{{ mensaje }}</p> }
+        <div class="hero__acciones">
+          <a class="pastilla" [routerLink]="['/detalleEstablecimiento', m.idEstablecimiento]">Ver el lugar</a>
+          <button type="button" class="pastilla" (click)="compartir()">Compartir menú</button>
+        </div>
+        <p role="status">{{ aviso() }}</p>
+      </div>
     </header>
 
-    @for (categoria of categorias(); track categoria.nombre) {
-      <section>
-        <h2>{{ categoria.nombre }}</h2>
-        <ul>
-          @for (item of categoria.items; track $index) {
-            <li class="platillo">
-              <div>
-                <h3>{{ item.nombre }}</h3>
-                @if (item.descripcion) { <p>{{ item.descripcion }}</p> }
-                <strong>{{ item.precio | currency }}</strong>
-              </div>
-              <div class="cantidad">
-                <button type="button" (click)="cambiar(item, -1)" [disabled]="!cantidad(item)" [attr.aria-label]="'Quitar ' + item.nombre">−</button>
-                <span aria-live="polite">{{ cantidad(item) }}</span>
-                <button type="button" (click)="cambiar(item, 1)" [attr.aria-label]="'Agregar ' + item.nombre">+</button>
-              </div>
-            </li>
+    @if (m.items.length) {
+      <div class="buscador">
+        <input type="search" aria-label="Buscar en el menú" placeholder="Buscar platillo o bebida"
+               [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+      </div>
+      <div class="barra">
+        <nav aria-label="Categorías">
+          @for (categoria of categorias(); track categoria.nombre; let c = $index) {
+            <button type="button" (click)="irA(c)">{{ categoria.nombre }}</button>
           }
-        </ul>
-      </section>
-    } @empty {
-      <p>Este lugar todavía no publica su menú.</p>
+        </nav>
+      </div>
     }
 
-    @if (lineas().length) {
+    <div class="contenido">
+      @for (categoria of categorias(); track categoria.nombre; let c = $index) {
+        <section [id]="'categoria-' + c">
+          <h2>{{ categoria.nombre }}</h2>
+          <ul>
+            @for (item of categoria.items; track item) {
+              <li class="platillo" [class.platillo--elegido]="cantidad(item)">
+                <div>
+                  <h3>{{ item.nombre }}</h3>
+                  @if (item.descripcion) { <p>{{ item.descripcion }}</p> }
+                  <strong>{{ item.precio | currency }}</strong>
+                </div>
+                @if (m.whatsapp) {
+                  <div class="cantidad">
+                    @if (cantidad(item)) {
+                      <button type="button" (click)="cambiar(item, -1)" [attr.aria-label]="'Quitar ' + item.nombre">−</button>
+                      <span aria-live="polite">{{ cantidad(item) }}</span>
+                    }
+                    <button type="button" class="mas" (click)="cambiar(item, 1)" [attr.aria-label]="'Agregar ' + item.nombre">+</button>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      } @empty {
+        <p class="estado">{{ m.items.length ? 'Nada coincide con tu búsqueda.' : 'Este lugar todavía no publica su menú.' }}</p>
+      }
+    </div>
+
+    @if (enlacePedido(); as enlace) {
       <footer class="pedido">
-        <label for="nota">Nota para tu pedido</label>
-        <input id="nota" maxlength="200" [value]="nota()" (input)="nota.set($any($event.target).value)" />
-        @if (enlacePedido(); as enlace) {
-          <a class="btn-primary" [href]="enlace" target="_blank" rel="noopener" (click)="contarPedido()">Pedir por WhatsApp · {{ total() | currency }}</a>
-        } @else {
-          <p>Este lugar no tiene WhatsApp registrado.</p>
-        }
+        <input aria-label="Nota para tu pedido" placeholder="Nota para tu pedido (opcional)" maxlength="200"
+               [value]="nota()" (input)="nota.set($any($event.target).value)" />
+        <a [href]="enlace" target="_blank" rel="noopener" (click)="contarPedido()">
+          <span>Pedir por WhatsApp ({{ piezas() }})</span><strong>{{ total() | currency }}</strong>
+        </a>
       </footer>
     }
   } @else {
-    <p role="alert">No pudimos cargar este menú.</p>
+    <p class="estado" role="alert">No pudimos cargar este menú.</p>
   }
-</main>
+</div>

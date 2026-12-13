@@ -39,6 +39,10 @@
     (sortChange)="onSortChange($event)"
   >
     <ng-template let-row>
+      <a class="edit-btn" [routerLink]="['/admin/establecimiento', row.idEstablecimiento, 'menu']"
+         [attr.aria-label]="'Menú de ' + row.fldNombre" title="Menú">
+        <i class="fas fa-utensils" aria-hidden="true"></i>
+      </a>
       <button type="button" class="edit-btn" [attr.aria-label]="'Editar ' + row.fldNombre" (click)="abrirModalEditar(row)">
         <i class="fas fa-edit" aria-hidden="true"></i>
       </button>

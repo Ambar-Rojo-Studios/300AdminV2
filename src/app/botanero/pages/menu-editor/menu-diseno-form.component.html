@@ -1,0 +1,40 @@
+<section class="card bloque">
+  <h2>Apariencia</h2>
+  @if (diseno(); as d) {
+    <fieldset>
+      <legend>Color de tu marca</legend>
+      @for (color of colores; track color) {
+        <button type="button" class="muestra" [style.background]="color" [attr.aria-label]="'Color ' + color"
+                [attr.aria-pressed]="d.color === color" (click)="cambiar({ color })"></button>
+      }
+      <label class="libre">Otro <input type="color" [value]="d.color" (input)="cambiar({ color: $any($event.target).value })" /></label>
+    </fieldset>
+
+    <label class="opcion"><input type="checkbox" [ngModel]="d.oscuro" (ngModelChange)="cambiar({ oscuro: $event })" /> Fondo oscuro</label>
+
+    @if (fotos().length) {
+      <fieldset>
+        <legend>Foto de portada</legend>
+        <button type="button" class="foto" [attr.aria-pressed]="!d.portada" (click)="cambiar({ portada: null })">Automática</button>
+        @for (foto of fotos(); track foto; let i = $index) {
+          <button type="button" class="foto" [attr.aria-pressed]="d.portada === foto" [attr.aria-label]="'Foto ' + (i + 1)"
+                  (click)="cambiar({ portada: foto })"><img [src]="foto" alt="" loading="lazy" /></button>
+        }
+      </fieldset>
+    }
+
+    <label>Mensaje de bienvenida
+      <input type="text" maxlength="160" placeholder="Ej. Botana gratis con tu cubeta los jueves"
+             [ngModel]="d.mensaje" (ngModelChange)="cambiar({ mensaje: $event })" />
+    </label>
+    <label class="opcion"><input type="checkbox" [ngModel]="d.pedidos" (ngModelChange)="cambiar({ pedidos: $event })" /> Recibir pedidos por WhatsApp</label>
+    @if (d.pedidos) {
+      <label>WhatsApp para pedidos
+        <input type="tel" inputmode="tel" maxlength="20" placeholder="Vacío: usa el teléfono del lugar"
+               [ngModel]="d.whatsapp" (ngModelChange)="cambiar({ whatsapp: $event })" />
+      </label>
+    }
+    <button type="button" class="btn-primary" [disabled]="guardando()" (click)="guardar()">Guardar apariencia</button>
+  }
+  <p role="status">{{ aviso() }}</p>
+</section>

@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -47,7 +48,7 @@ import { imagenesAConservar } from '../../../utils/imagenes-conservadas';
 @Component({
   selector: 'app-establecimientos',
   standalone: true,
-  imports: [CommonModule, FormsModule, DataTableComponent, ModalComponent, ConfirmDialogComponent, EstablecimientoFormComponent],
+  imports: [CommonModule, FormsModule, DataTableComponent, ModalComponent, ConfirmDialogComponent, EstablecimientoFormComponent, RouterLink],
   templateUrl: './establecimientos.component.html',
   styleUrl: './establecimientos.component.css',
 })

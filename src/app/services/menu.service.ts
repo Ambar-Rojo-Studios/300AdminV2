@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiResponseBotanero } from '../models/botanero.model';
-import { MenuItemDTO, MenuPublicoDTO } from '../models/menu.model';
+import { MenuDisenoDTO, MenuDisenoEdicionDTO, MenuItemDTO, MenuPublicoDTO } from '../models/menu.model';
 
 @Injectable({ providedIn: 'root' })
 export class MenuService {
@@ -19,6 +19,14 @@ export class MenuService {
 
   listarMio(id: number): Observable<ApiResponseBotanero<MenuItemDTO[]>> {
     return this.http.get<ApiResponseBotanero<MenuItemDTO[]>>(`/api/botanero/establecimientos/${id}/menu`);
+  }
+
+  disenoMio(id: number): Observable<ApiResponseBotanero<MenuDisenoEdicionDTO>> {
+    return this.http.get<ApiResponseBotanero<MenuDisenoEdicionDTO>>(`/api/botanero/establecimientos/${id}/menu/diseno`);
+  }
+
+  guardarDiseno(id: number, diseno: MenuDisenoDTO): Observable<ApiResponseBotanero<MenuDisenoDTO>> {
+    return this.http.put<ApiResponseBotanero<MenuDisenoDTO>>(`/api/botanero/establecimientos/${id}/menu/diseno`, diseno);
   }
 
   guardarMio(id: number, items: MenuItemDTO[]): Observable<ApiResponseBotanero<MenuItemDTO[]>> {

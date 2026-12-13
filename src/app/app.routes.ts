@@ -180,6 +180,13 @@ export const routes: Routes = [
       },
       { path: 'establecimiento', redirectTo: 'establecimientos', pathMatch: 'full' },
       {
+        path: 'establecimiento/:id/menu',
+        title: 'Menú · Administración — 300 Lugares',
+        data: { volver: '/admin/establecimientos' },
+        loadComponent: () =>
+          import('./botanero/pages/menu-editor/menu-editor.component').then((m) => m.MenuEditorComponent),
+      },
+      {
         path: 'marca',
         loadComponent: () =>
           import('./admin/pages/marca/marca.component').then(
