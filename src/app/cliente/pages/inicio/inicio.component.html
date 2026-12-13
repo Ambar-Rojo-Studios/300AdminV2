@@ -1,44 +1,70 @@
-<section class="inicio">
-  <div class="inicio__bienvenida">
-    <div class="inicio__intro">
-      <span class="eyebrow">Lugares para descubrir</span>
-      <h1>Tu próximo lugar <span>favorito.</span></h1>
-      <p>Descubre lugares, consulta su menú y encuentra cómo llegar. Tú eliges el plan.</p>
-      <div class="inicio__acciones">
-        <a class="btn-primary" routerLink="/buscar">Explorar lugares <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-        <a class="btn-secondary" routerLink="/mapa"><i class="fas fa-map-location-dot" aria-hidden="true"></i> Ver mapa</a>
-      </div>
-    </div>
-  @if (cargando()) {
-    <div class="inicio__loading" role="status"><span class="loading-spinner" aria-hidden="true"></span> Cargando lugares…</div>
-  } @else if (error()) {
-    <div class="inicio__error" role="alert">{{ error() }} <button type="button" class="btn-secondary" (click)="ngOnInit()">Reintentar</button></div>
-  } @else if (!establecimientos().length) {
-    <p role="status">Aún no hay lugares disponibles. Vuelve pronto.</p>
-  } @else {
-    <section class="inicio__hero">
-      <app-carrusel-establecimientos
-        [data]="carrusel()"
-      ></app-carrusel-establecimientos>
-    </section>
-  }
+<header class="hero">
+  <div class="hero__texto">
+    <span class="hero__ciudad"><i class="fas fa-location-dot" aria-hidden="true"></i> Tuxtla Gutiérrez, Chiapas</span>
+    <h1>Encuentra tu próximo <span>lugar favorito</span></h1>
+    <p>Botaneros, restaurantes y bares con menú, precios y cómo llegar.</p>
+    <app-filtro-busqueda class="hero__buscar" inputId="busqueda-inicio"
+      (establecimientoSeleccionado)="irAlLugar($event.idEstablecimiento, $event.fldNombre)" />
+    <ul class="hero__chips">
+      @for (c of categorias(); track c.slug) {
+        <li><a [routerLink]="['/lugares', c.slug]">{{ c.nombre }}</a></li>
+      }
+      <li><a routerLink="/mapa-filtro"><i class="fas fa-sliders" aria-hidden="true"></i> Filtrar en mapa</a></li>
+    </ul>
+    @if (lugares().length) {
+      <dl class="hero__cifras">
+        <div><dt>Lugares</dt><dd>{{ lugares().length }}</dd></div>
+        <div><dt>Categorías</dt><dd>{{ categorias().length }}</dd></div>
+      </dl>
+    }
   </div>
+  <div class="hero__fotos" aria-hidden="true">
+    @for (columna of columnas(); track $index) {
+      <div class="hero__columna">
+        @for (l of columna; track $index) {
+          <img [src]="l.fldImgRefs" alt="" [attr.loading]="$index < 3 ? 'eager' : 'lazy'" />
+        }
+      </div>
+    }
+  </div>
+</header>
 
-  @if (!cargando() && !error() && establecimientos().length) {
-    <section class="inicio__cards">
-      <div class="inicio__section-heading"><div><span class="eyebrow">Inspírate</span><h2 class="inicio__section-title">Establecimientos destacados</h2><p>Conoce sus detalles y encuentra el lugar para tu siguiente salida.</p></div><a routerLink="/buscar">Buscar un lugar <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
-      <app-card-establecimiento
-        [establecimientos]="establecimientos()"
-      ></app-card-establecimiento>
+<div class="inicio">
+  @if (cargando()) {
+    <p class="inicio__estado" role="status"><span class="loading-spinner" aria-hidden="true"></span> Cargando lugares…</p>
+  } @else if (error()) {
+    <p class="inicio__estado" role="alert">No se pudieron cargar los lugares.
+      <button type="button" class="btn-secondary" (click)="ngOnInit()">Reintentar</button></p>
+  } @else if (!lugares().length) {
+    <p class="inicio__estado" role="status">Aún no hay lugares disponibles. Vuelve pronto.</p>
+  } @else {
+    <section class="bloque">
+      <h2>¿Qué se te antoja?</h2>
+      <div class="categorias">
+        @for (c of categorias(); track c.slug) {
+          <a [routerLink]="['/lugares', c.slug]">
+            @if (foto(c.lugares); as src) { <img [src]="src" alt="" loading="lazy" /> }
+            <span><strong>{{ c.nombre }}</strong>{{ c.lugares.length }} lugares</span>
+          </a>
+        }
+      </div>
     </section>
 
-    <section class="inicio__mapa">
-      <div class="inicio__section-heading"><div><span class="eyebrow">Cerca de tu próximo plan</span><h2 class="inicio__section-title">Ubicación en el mapa</h2><p>Selecciona un lugar para conocerlo.</p></div></div>
-      <app-mapa-establecimiento
-        [establecimientos]="markers()"
-        [height]="'420px'"
-        (markerClick)="irAlDetalle($event)"
-      ></app-mapa-establecimiento>
+    <section class="bloque">
+      <div class="bloque__titulo">
+        <h2>Lugares destacados</h2>
+        <a routerLink="/buscar">Buscar un lugar <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <app-card-establecimiento [establecimientos]="destacados()" />
+    </section>
+
+    <section class="bloque">
+      <div class="bloque__titulo">
+        <h2>Todo cerca de ti</h2>
+        <a routerLink="/mapa">Abrir mapa <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <app-mapa-establecimiento [establecimientos]="markers()" height="460px"
+        (markerClick)="irAlLugar($event.id, $event.nombre)" />
     </section>
   }
-</section>
+</div>

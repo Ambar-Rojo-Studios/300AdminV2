@@ -42,7 +42,7 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
   padding: 1.25rem;
   width: min(280px, calc(100vw - 4rem));
-  max-height: 80vh;
+  max-height: calc(100dvh - 90px);
   overflow-y: auto;
   color: var(--text, #333);
   transition: transform 0.4s ease, opacity 0.3s ease;

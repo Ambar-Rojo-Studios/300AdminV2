@@ -1,122 +1,71 @@
-import {
-  Component,
-  OnInit,
-  inject,
-  signal,
-  PLATFORM_ID,
-  TransferState,
-  makeStateKey,
-} from '@angular/core';
-import { CommonModule, isPlatformServer } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Title, Meta } from '@angular/platform-browser';
-import { firstValueFrom } from 'rxjs';
 
-import { CarruselEstablecimientosComponent } from '../../components/carrusel-establecimientos/carrusel-establecimientos.component';
 import { CardEstablecimientoComponent } from '../../components/card-establecimiento/card-establecimiento.component';
-import {
-  MapaEstablecimientoComponent,
-  EstablecimientoMarker,
-} from '../../../shared/components/mapa-establecimiento';
-import { EstablecimientosPublicService } from '../../../services/establecimientos-public.service';
+import { FiltroBusquedaComponent } from '../../components/filtro-busqueda/filtro-busqueda.component';
+import { MapaEstablecimientoComponent, EstablecimientoMarker } from '../../../shared/components/mapa-establecimiento';
+import { Catalogo, CatalogoService } from '../../../services/catalogo.service';
+import { SeoService } from '../../../services/seo.service';
 import { EstablecimientoListDTO } from '../../../models/establecimiento.model';
-
-const INICIO_DATA_KEY = makeStateKey<EstablecimientoListDTO[]>('inicio-data');
+import { environment } from '../../../../environments/environments';
+import { rutaLugar } from '../../../utils/slug';
 
 @Component({
   selector: 'app-inicio',
-  standalone: true,
-  imports: [
-    CommonModule,
-    RouterLink,
-    CarruselEstablecimientosComponent,
-    CardEstablecimientoComponent,
-    MapaEstablecimientoComponent,
-  ],
+  imports: [RouterLink, CardEstablecimientoComponent, FiltroBusquedaComponent, MapaEstablecimientoComponent],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.css',
 })
 export class InicioComponent implements OnInit {
-  private readonly publicService = inject(EstablecimientosPublicService);
+  private readonly catalogo = inject(CatalogoService);
+  private readonly seo = inject(SeoService);
   private readonly router = inject(Router);
-  private readonly platformId = inject(PLATFORM_ID);
-  private readonly transferState = inject(TransferState);
-  private readonly titleService = inject(Title);
-  private readonly metaService = inject(Meta);
 
-  readonly establecimientos = signal<EstablecimientoListDTO[]>([]);
-  readonly carrusel = signal<EstablecimientoListDTO[]>([]);
-  readonly markers = signal<EstablecimientoMarker[]>([]);
+  private readonly datos = signal<Catalogo>({ lugares: [], categorias: [] });
   readonly cargando = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal(false);
+
+  readonly lugares = computed(() => this.datos().lugares);
+  readonly categorias = computed(() => this.datos().categorias);
+  private readonly conFoto = computed(() => this.lugares().filter((l) => l.fldImgRefs));
+  readonly destacados = computed(() => this.conFoto().slice(0, 9));
+  /** Dos columnas de fotos del encabezado; cada una se repite para que el giro no tenga cortes. */
+  readonly columnas = computed(() => {
+    const fotos = this.conFoto().slice(0, 12);
+    return [fotos.filter((_, i) => i % 2 === 0), fotos.filter((_, i) => i % 2 === 1)].map((c) => [...c, ...c]);
+  });
+  readonly markers = computed<EstablecimientoMarker[]>(() => this.lugares().flatMap((l) => {
+    const lat = parseFloat(l.fldCoordLatitud ?? '');
+    const lng = parseFloat(l.fldCoordLongitud ?? '');
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
+    return [{ id: l.idEstablecimiento, nombre: l.fldNombre, lat, lng,
+      imagen: l.fldImgRefs ?? undefined, direccion: l.fldDireccion ?? undefined }];
+  }));
 
   async ngOnInit(): Promise<void> {
-    this.setupSeo();
-
-    const cached = this.transferState.get(INICIO_DATA_KEY, null);
-    if (cached) {
-      this.poblar(cached);
-      this.transferState.remove(INICIO_DATA_KEY);
-      return;
-    }
-
+    this.seo.aplicar({
+      titulo: 'Botaneros, restaurantes y bares en Tuxtla Gutiérrez | 300 Lugares',
+      descripcion: 'Descubre dónde comer y beber en Tuxtla Gutiérrez: botaneros, restaurantes y bares con menú, precios, horario y mapa.',
+      ruta: '/',
+      datos: { '@context': 'https://schema.org', '@type': 'WebSite', name: '300 Lugares', url: environment.siteUrl },
+    });
     this.cargando.set(true);
-    this.error.set(null);
+    this.error.set(false);
     try {
-      const res: any = await firstValueFrom(
-        this.publicService.obtenerEstablecimientosPublicos(1, 100)
-      );
-      const list = (res?.cuerpoDeRespuesta ?? []) as EstablecimientoListDTO[];
-      if (isPlatformServer(this.platformId)) {
-        this.transferState.set(INICIO_DATA_KEY, list);
-      }
-      this.poblar(list);
+      this.datos.set(await this.catalogo.cargar());
     } catch (e) {
-      console.error('[Inicio] error cargando establecimientos:', e);
-      this.error.set('No se pudieron cargar los establecimientos.');
+      console.error('[Inicio] error cargando lugares:', e);
+      this.error.set(true);
     } finally {
       this.cargando.set(false);
     }
   }
 
-  private setupSeo(): void {
-    this.titleService.setTitle('300 Lugares - Descubre establecimientos');
-    this.metaService.updateTag({
-      name: 'description',
-      content:
-        'Explora restaurantes, cafés y lugares destacados en 300 Lugares. Mapa interactivo, filtros y opiniones.',
-    });
+  foto(lugares: EstablecimientoListDTO[]): string | null {
+    return lugares.find((l) => l.fldImgRefs)?.fldImgRefs ?? null;
   }
 
-  private poblar(list: EstablecimientoListDTO[]): void {
-    this.establecimientos.set(list);
-    this.carrusel.set(list.slice(0, 6));
-    this.markers.set(this.mapear(list));
-    this.cargando.set(false);
-  }
-
-  private mapear(list: EstablecimientoListDTO[]): EstablecimientoMarker[] {
-    return list
-      .map((est) => {
-        const lat = parseFloat(est.fldCoordLatitud ?? '');
-        const lng = parseFloat(est.fldCoordLongitud ?? '');
-        if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
-        return {
-          id: est.idEstablecimiento,
-          nombre: est.fldNombre ?? '',
-          lat,
-          lng,
-          imagen: est.fldImgRefs ?? undefined,
-          direccion: est.fldDireccion ?? undefined,
-        } as EstablecimientoMarker;
-      })
-      .filter((x): x is EstablecimientoMarker => x !== null);
-  }
-
-  irAlDetalle(est: EstablecimientoMarker | EstablecimientoListDTO): void {
-    const id = 'id' in est
-      ? (est as EstablecimientoMarker).id
-      : (est as EstablecimientoListDTO).idEstablecimiento;
-    this.router.navigate(['/detalleEstablecimiento', id]);
+  irAlLugar(id: number, nombre: string): void {
+    this.router.navigateByUrl(rutaLugar({ idEstablecimiento: id, fldNombre: nombre }));
   }
 }

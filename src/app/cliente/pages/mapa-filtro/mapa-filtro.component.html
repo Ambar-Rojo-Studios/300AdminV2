@@ -7,7 +7,7 @@
   <div class="mapa-filtro-canvas">
     <app-mapa-establecimiento
       [establecimientos]="filtrados()"
-      [height]="'100%'"
+      height="var(--alto-mapa, calc(100dvh - 65px))"
       (markerClick)="irAlDetalle($event)"
     ></app-mapa-establecimiento>
   </div>

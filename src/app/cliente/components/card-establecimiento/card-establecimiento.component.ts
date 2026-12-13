@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
+import { rutaLugar } from '../../../utils/slug';
 import { EstablecimientoListDTO } from '../../../models/establecimiento.model';
 
 @Component({
@@ -12,6 +13,7 @@ import { EstablecimientoListDTO } from '../../../models/establecimiento.model';
   styleUrls: ['./card-establecimiento.component.css'],
 })
 export class CardEstablecimientoComponent {
+  readonly rutaLugar = rutaLugar;
   @Input() establecimientos: EstablecimientoListDTO[] = [];
 
   trackById(_: number, item: EstablecimientoListDTO): number {

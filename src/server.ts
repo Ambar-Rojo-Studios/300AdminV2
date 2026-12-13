@@ -6,6 +6,7 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { robots, sitemap } from './sitemap';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -26,6 +27,14 @@ const angularApp = new AngularNodeAppEngine({
  * });
  * ```
  */
+
+app.get('/robots.txt', (_req, res) => {
+  res.type('text/plain').send(robots());
+});
+
+app.get('/sitemap.xml', (_req, res, next) => {
+  sitemap().then((xml) => res.type('application/xml').send(xml)).catch(next);
+});
 
 /**
  * Serve static files from /browser

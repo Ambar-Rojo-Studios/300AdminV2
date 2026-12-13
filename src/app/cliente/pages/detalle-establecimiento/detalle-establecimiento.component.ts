@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, signal, computed, PLATFORM_ID, TransferState, makeStateKey, DestroyRef } from '@angular/core';
 import { CommonModule, DOCUMENT, isPlatformServer } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Title, Meta } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, Subject, switchMap, tap } from 'rxjs';
 import { MapaEstablecimientoComponent, EstablecimientoMarker } from '../../../shared/components/mapa-establecimiento';
@@ -10,6 +9,8 @@ import { ComentariosClienteComponent } from '../../components/comentarios-client
 import { EstablecimientosPublicService } from '../../../services/establecimientos-public.service';
 import { idEstablecimiento } from '../../../models/establecimiento.model';
 
+import { SeoService } from '../../../services/seo.service';
+import { rutaLugar } from '../../../utils/slug';
 import { datosEstructurados } from '../../../utils/datos-estructurados';
 
 @Component({
@@ -22,8 +23,7 @@ export class DetalleEstablecimientoComponent implements OnInit {
   private readonly service = inject(EstablecimientosPublicService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly transferState = inject(TransferState);
-  private readonly titleService = inject(Title);
-  private readonly metaService = inject(Meta);
+  private readonly seo = inject(SeoService);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly retry$ = new Subject<void>();
@@ -69,9 +69,8 @@ export class DetalleEstablecimientoComponent implements OnInit {
   ];
 
   ngOnInit() {
-    this.destroyRef.onDestroy(() => this.publicarDatosEstructurados(null));
     combineLatest([
-      this.route.paramMap.pipe(map(params => Number(params.get('id'))), distinctUntilChanged()),
+      this.route.paramMap.pipe(map(params => Number.parseInt(params.get('id') ?? '', 10)), distinctUntilChanged()),
       this.retry$.pipe(startWith(undefined))
     ]).pipe(
       tap(([id]) => {
@@ -96,21 +95,16 @@ export class DetalleEstablecimientoComponent implements OnInit {
       }), takeUntilDestroyed(this.destroyRef)
     ).subscribe(({ est, error }) => {
       this.establecimiento.set(est); this.error.set(error); this.cargando.set(false);
-      this.titleService.setTitle(est ? `${est.fldNombre} — 300 Lugares` : 'Establecimiento no disponible — 300 Lugares');
-      this.publicarDatosEstructurados(est);
-      this.metaService.updateTag({ name: 'description', content: est?.fldDescripcion?.slice(0, 160) || 'Descubre lugares en 300 Lugares.' });
+      this.seo.aplicar(est
+        ? {
+            titulo: `${est.fldNombre} en ${est.fldCiudad}: menú, horario y ubicación | 300 Lugares`,
+            descripcion: est.fldDescripcion || `${est.fldNombre}, ${est.fldDireccion}. Menú, horario, fotos y cómo llegar.`,
+            ruta: rutaLugar(est),
+            imagen: this.imagenes()[0],
+            datos: datosEstructurados(est, this.imagenes()),
+          }
+        : { titulo: 'Establecimiento no disponible — 300 Lugares', descripcion: 'Descubre lugares en 300 Lugares.', ruta: '/' });
     });
-  }
-
-  /** schema.org para que buscadores y asistentes de IA lean la ficha. */
-  private publicarDatosEstructurados(est: idEstablecimiento | null): void {
-    this.document.getElementById('ld-lugar')?.remove();
-    if (!est) return;
-    const script = this.document.createElement('script');
-    script.id = 'ld-lugar';
-    script.type = 'application/ld+json';
-    script.textContent = JSON.stringify(datosEstructurados(est, this.imagenes())).replace(/</g, '\\u003c');
-    this.document.head.appendChild(script);
   }
 
   reintentar() { this.retry$.next(); }
@@ -125,7 +119,7 @@ export class DetalleEstablecimientoComponent implements OnInit {
     const est = this.establecimiento();
     const win = this.document.defaultView;
     if (!est || !win) return;
-    const url = new URL(`/detalleEstablecimiento/${est.idEstablecimiento}`, win.location.origin).href;
+    const url = new URL(rutaLugar(est), win.location.origin).href;
     try {
       if (win.navigator.share) {
         await win.navigator.share({ title: est.fldNombre, url });

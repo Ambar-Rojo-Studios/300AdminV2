@@ -1,6 +1,6 @@
 .mapa-filtro-wrapper {
   display: flex;
-  height: 100vh;
+  height: calc(100dvh - 65px);
   width: 100%;
   overflow: hidden;
 }
@@ -21,6 +21,7 @@ app-filter-map {
 
 @media (max-width: 768px) {
   .mapa-filtro-wrapper {
+    --alto-mapa: 65dvh;
     flex-direction: column;
     height: auto;
   }
@@ -33,7 +34,7 @@ app-filter-map {
   }
 
   .mapa-filtro-canvas {
-    height: 60vh;
+    height: var(--alto-mapa);
   }
 }
 .panel--oculto app-filter-map { width: 60px; }

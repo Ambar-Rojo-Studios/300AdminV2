@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DOCUMENT } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Title } from '@angular/platform-browser';
+import { SeoService } from '../../../services/seo.service';
 import { MenuService } from '../../../services/menu.service';
 import { MenuItemDTO, MenuPublicoDTO } from '../../../models/menu.model';
 import { LineaPedido, enlaceWhatsapp, totalPedido } from '../../../utils/pedido-whatsapp';
@@ -19,7 +19,7 @@ export class MenuComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(MenuService);
   private readonly document = inject(DOCUMENT);
-  private readonly title = inject(Title);
+  private readonly seo = inject(SeoService);
 
   readonly menu = signal<MenuPublicoDTO | null>(null);
   readonly cargando = signal(true);
@@ -56,7 +56,12 @@ export class MenuComponent implements OnInit {
         this.menu.set(menu);
         this.cargando.set(false);
         if (!menu) return;
-        this.title.setTitle(`Menú de ${menu.nombre} — 300 Lugares`);
+        this.seo.aplicar({
+          titulo: `Menú de ${menu.nombre}: platillos y precios | 300 Lugares`,
+          descripcion: `Menú con precios de ${menu.nombre}: ${menu.items.slice(0, 6).map(i => i.nombre).join(', ')}.`,
+          ruta: `/menu/${id}`,
+          imagen: menu.diseno?.portada,
+        });
         // La vista previa del panel no cuenta como visita.
         const esVistaPrevia = this.route.snapshot.queryParamMap.has('preview');
         if (this.document.defaultView?.navigator && !esVistaPrevia) this.service.registrarEvento(id, 'MENU_VISTA');

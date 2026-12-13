@@ -1,0 +1,23 @@
+<section class="categoria">
+  <nav aria-label="Ruta"><a routerLink="/">Inicio</a> <span aria-hidden="true">/</span> {{ categoria()?.nombre ?? 'Categoría' }}</nav>
+  @if (cargando()) {
+    <p role="status">Cargando lugares…</p>
+  } @else if (categoria(); as c) {
+    <header>
+      <h1>{{ c.nombre }} en Tuxtla Gutiérrez</h1>
+      <p>{{ c.lugares.length }} lugares con fotos, horario, ubicación y menú.</p>
+    </header>
+    <app-card-establecimiento [establecimientos]="c.lugares" />
+  } @else {
+    <h1>No encontramos esta categoría</h1>
+    <p><a routerLink="/">Volver al inicio</a></p>
+  }
+  @if (otras().length) {
+    <nav class="categoria__otras" aria-label="Otras categorías">
+      <h2>Sigue explorando</h2>
+      @for (o of otras(); track o.slug) {
+        <a [routerLink]="['/lugares', o.slug]">{{ o.nombre }} ({{ o.lugares.length }})</a>
+      }
+    </nav>
+  }
+</section>

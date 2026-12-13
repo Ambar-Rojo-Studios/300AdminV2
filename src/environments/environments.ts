@@ -14,6 +14,8 @@ export interface FirebaseEnvironment {
 export interface AppEnvironment {
   production: boolean;
   apiBaseUrl: string;
+  /** Dominio público de la web: canónicas y sitemap. Cambiar aquí al tener dominio propio. */
+  siteUrl: string;
   tinymceApiKey: string;
   googleMapsApiKey: string;
   firebase: FirebaseEnvironment;
@@ -28,6 +30,7 @@ declare global {
 const defaults: AppEnvironment = {
   production: true,
   apiBaseUrl: 'https://ambarrojo-lugares-backend.yjuutv.easypanel.host',
+  siteUrl: 'https://ambarrojo-lugares-front.yjuutv.easypanel.host',
   tinymceApiKey: 'vyd9f6lzy6nuczv9t2fywkmt9eqt1a105vfyi3l36zqqm5u7',
   googleMapsApiKey: 'AIzaSyCWNmsHV-WjD__L5gERIzsZh3983SoFtkg',
   firebase: {

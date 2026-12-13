@@ -72,6 +72,17 @@ export const routes: Routes = [
         loadComponent: () => import('./cliente/pages/lista/lista.component').then((m) => m.ListaComponent),
       },
       {
+        path: 'lugares/:categoria',
+        loadComponent: () => import('./cliente/pages/categoria/categoria.component').then((m) => m.CategoriaComponent),
+      },
+      {
+        path: 'lugar/:id',
+        loadComponent: () =>
+          import(
+            './cliente/pages/detalle-establecimiento/detalle-establecimiento.component'
+          ).then((m) => m.DetalleEstablecimientoComponent),
+      },
+      {
         path: 'detalleEstablecimiento/:id',
         title: 'Detalle — 300 Lugares',
         loadComponent: () =>

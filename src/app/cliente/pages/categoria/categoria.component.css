@@ -1,0 +1,9 @@
+.categoria { max-width: 1240px; margin: auto; padding: 2rem 2rem 4rem; display: grid; gap: 2rem; }
+.categoria > nav:first-child { font-size: .85rem; color: var(--text-secondary); }
+.categoria h1 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.045em; line-height: 1.1; }
+.categoria header p { color: var(--text-secondary); margin-top: .5rem; }
+.categoria__otras { display: flex; flex-wrap: wrap; gap: .6rem; }
+.categoria__otras h2 { flex: 1 0 100%; font-size: 1.2rem; }
+.categoria__otras a { border: 1px solid var(--border-strong); background: var(--surface); border-radius: 999px; padding: .55rem 1.1rem; font-size: .9rem; font-weight: 600; color: var(--text); }
+.categoria__otras a:hover { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 600px) { .categoria { padding: 1.25rem 1rem 2.5rem; } }

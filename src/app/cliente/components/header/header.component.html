@@ -22,7 +22,7 @@
       [attr.aria-expanded]="menuMovilAbierto()" aria-controls="public-nav"
       (click)="alternarMenuMovil()"
     >
-      <i class="fa-solid fa-bars"></i>
+      <i class="fa-solid" [class.fa-bars]="!menuMovilAbierto()" [class.fa-xmark]="menuMovilAbierto()" aria-hidden="true"></i>
     </button>
 
     <nav
@@ -30,59 +30,38 @@
       [class.public-header__nav--open]="menuMovilAbierto()"
     >
       <ul class="public-header__nav-list">
-        <li class="public-header__nav-item"><a routerLink="/buscar" routerLinkActive="public-header__nav-link--active" class="public-header__nav-link" (click)="cerrarMenu()">Buscar lugares</a></li>
         <li class="public-header__nav-item">
-          <a
-            routerLink="/" [routerLinkActiveOptions]="{ exact: true }"
-            routerLinkActive="public-header__nav-link--active"
-            class="public-header__nav-link"
-            (click)="cerrarMenu()"
-          >
-            ¿A dónde ir?
+          <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="public-header__nav-link--active" class="public-header__nav-link" (click)="cerrarMenu()">
+            <i class="fa-solid fa-house" aria-hidden="true"></i> Inicio
           </a>
         </li>
         <li class="public-header__nav-item">
-          <a
-            routerLink="/mapa"
-            routerLinkActive="public-header__nav-link--active"
-            class="public-header__nav-link"
-            (click)="cerrarMenu()"
-          >
-            Mapa
+          <a routerLink="/buscar" routerLinkActive="public-header__nav-link--active" class="public-header__nav-link" (click)="cerrarMenu()">
+            <i class="fa-solid fa-compass" aria-hidden="true"></i> Explorar
           </a>
         </li>
         <li class="public-header__nav-item">
-          <a
-            routerLink="/mapa-filtro"
-            routerLinkActive="public-header__nav-link--active"
-            class="public-header__nav-link"
-            (click)="cerrarMenu()"
-          >
-            Filtro Mapa
+          <a routerLink="/mapa" routerLinkActive="public-header__nav-link--active" class="public-header__nav-link" (click)="cerrarMenu()">
+            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Mapa
+          </a>
+        </li>
+        <li class="public-header__nav-item">
+          <a routerLink="/mapa-filtro" routerLinkActive="public-header__nav-link--active" class="public-header__nav-link" (click)="cerrarMenu()">
+            <i class="fa-solid fa-sliders" aria-hidden="true"></i> Filtrar
           </a>
         </li>
 
         @if (!estaClienteLogueado()) {
-          <li class="public-header__nav-item">
-            <a
-              routerLink="/login/cliente"
-              routerLinkActive="public-header__nav-link--active"
-              class="public-header__nav-link"
-              (click)="cerrarMenu()"
-            >
-              Iniciar sesión
-            </a>
-          </li>
-          <li class="public-header__nav-item">
-            <a
-              routerLink="/registro/cliente"
-              routerLinkActive="public-header__nav-link--active"
-              class="public-header__nav-link"
-              (click)="cerrarMenu()"
-            >
-              Registrarse
-            </a>
-          </li>
+        <li class="public-header__nav-item">
+          <a routerLink="/login/cliente" routerLinkActive="public-header__nav-link--active" class="public-header__nav-link" (click)="cerrarMenu()">
+            <i class="fa-solid fa-user" aria-hidden="true"></i> Entrar
+          </a>
+        </li>
+        <li class="public-header__nav-item">
+          <a routerLink="/registro/cliente" routerLinkActive="public-header__nav-link--active" class="public-header__nav-link public-header__nav-link--cta" (click)="cerrarMenu()">
+            <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Crear cuenta
+          </a>
+        </li>
         } @else {
           <li class="public-header__nav-item">
             <a
